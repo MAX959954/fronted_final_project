@@ -1,19 +1,23 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { load, save } from './persist'
+import { load, onExternalChange, save } from './persist'
 import { useCatalogStore } from './catalog'
 import type { Product } from '@/types'
 
-function loadIds(): string[] {
-  const saved = load('favs', [])
-  return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
-}
+const toIds = (saved: unknown): string[] =>
+  Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : []
+const loadIds = (): string[] => toIds(load('favs', []))
 
 export const useFavoritesStore = defineStore('favorites', () => {
   const catalog = useCatalogStore()
   const ids = ref<string[]>(loadIds())
 
   watch(ids, (value) => save('favs', value), { deep: true })
+
+  // Another tab changed the favourites: mirror them here.
+  onExternalChange('favs', (saved) => {
+    ids.value = toIds(saved).filter((id) => catalog.status !== 'ready' || catalog.productById(id))
+  })
 
   // Once the catalogue has arrived, forget products it no longer has.
   watch(

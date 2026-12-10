@@ -201,24 +201,31 @@ const current = computed(() => panels.value[active.value])
 }
 
 @media (max-width: 720px) {
+  /* Stacked, so the text takes the room it needs and the photo gets the rest, in every language. */
+  .hero-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: calc(var(--step-display) * 0.55) var(--gutter) 20px;
+  }
+
   .hero-frame {
-    left: var(--gutter);
-    right: var(--gutter);
-    top: calc(var(--step-display) * 0.55);
-    bottom: 168px;
+    position: relative;
+    left: 0;
+    top: 0;
+    flex: 1;
+    min-height: 0;
     aspect-ratio: auto;
     transform: none;
   }
 
   .hero-lead {
-    bottom: 96px;
-    right: var(--gutter);
+    position: static;
     max-width: none;
   }
 
   .hero-side {
-    left: var(--gutter);
-    bottom: 20px;
+    position: static;
     grid-template-columns: 1fr auto;
     align-items: end;
     justify-items: start;

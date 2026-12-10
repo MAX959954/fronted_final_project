@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { load, save } from './persist'
+import { load, onExternalChange, save } from './persist'
 import { useCatalogStore } from './catalog'
+import { createOrder, hasOrderApi } from '@/api/orders'
 import type { CartItem, CartLine, Customer, DeliveryMethod, Order, PaymentMethod } from '@/types'
 
 export const FREE_SHIPPING_FROM = 300
@@ -14,14 +15,25 @@ function isCartItem(v: unknown): v is CartItem {
   return typeof item.id === 'string' && Number.isInteger(item.qty) && (item.qty ?? 0) > 0
 }
 
-function loadItems(): CartItem[] {
-  const saved = load('cart', [])
-  return Array.isArray(saved) ? saved.filter(isCartItem) : []
-}
+const toItems = (saved: unknown): CartItem[] => (Array.isArray(saved) ? saved.filter(isCartItem) : [])
+const loadItems = (): CartItem[] => toItems(load('cart', []))
 
 function loadOrders(): Order[] {
   const saved = load('orders', [])
   return Array.isArray(saved) ? (saved as Order[]) : []
+}
+
+/**
+ * "BL-" + the time in base 36 + four random characters, e.g. BL-MH2K9Q1C-7F3A. Two orders placed in the
+ * same millisecond still differ, and the id is checked against the orders already kept in this browser.
+ */
+function newOrderId(): string {
+  const taken = new Set(loadOrders().map((o) => o.id))
+  let id: string
+  do {
+    id = `BL-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 4)}`.toUpperCase()
+  } while (taken.has(id))
+  return id
 }
 
 export interface OrderInput {
@@ -37,6 +49,11 @@ export const useCartStore = defineStore('cart', () => {
   // Stored as { id, qty } only, so prices always come from the catalogue.
   const items = ref<CartItem[]>(loadItems())
   watch(items, (value) => save('cart', value), { deep: true })
+
+  // Another tab changed the cart: show the same cart here.
+  onExternalChange('cart', (saved) => {
+    items.value = toItems(saved).filter((i) => catalog.status !== 'ready' || catalog.productById(i.id))
+  })
 
   // Once the catalogue has arrived, forget lines for products it no longer has.
   watch(
@@ -85,12 +102,27 @@ export const useCartStore = defineStore('cart', () => {
     items.value = []
   }
 
-  // No payment backend: the order is kept in this browser and the cart is emptied.
+  /** A copy stays in this browser so the confirmation page can show it, and the cart is emptied. */
+  function keep(order: Order): Order {
+    save('orders', [order, ...loadOrders()].slice(0, 20))
+    clear()
+    return order
+  }
+
+  /** Places the order with the backend if there is one, otherwise only in this browser. */
+  async function checkout(input: OrderInput): Promise<Order> {
+    if (!hasOrderApi) return placeOrder(input)
+    const wanted = lines.value.map((l) => ({ id: l.id, qty: l.qty }))
+    // If this throws, the cart is left as it was.
+    return keep(await createOrder({ ...input, items: wanted }))
+  }
+
+  // No backend: the order is kept in this browser only.
   function placeOrder({ customer, delivery, payment, comment }: OrderInput): Order {
     const subtotalNow = subtotal.value
     const shippingNow = shipping(delivery)
     const order: Order = {
-      id: `BL-${Date.now().toString().slice(-6)}`,
+      id: newOrderId(),
       date: new Date().toISOString(),
       items: lines.value.map((l) => ({ id: l.id, qty: l.qty, price: l.product.price })),
       customer,
@@ -101,9 +133,7 @@ export const useCartStore = defineStore('cart', () => {
       shipping: shippingNow,
       total: subtotalNow + shippingNow,
     }
-    save('orders', [order, ...loadOrders()].slice(0, 20))
-    clear()
-    return order
+    return keep(order)
   }
 
   const findOrder = (id: string): Order | undefined => loadOrders().find((o) => o.id === id)
@@ -120,6 +150,7 @@ export const useCartStore = defineStore('cart', () => {
     setQty,
     remove,
     clear,
+    checkout,
     placeOrder,
     findOrder,
   }

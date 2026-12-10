@@ -2,7 +2,10 @@
 import SiteHeader from '@/components/SiteHeader.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import ToastStack from '@/components/ToastStack.vue'
+import CommandSearch from '@/components/CommandSearch.vue'
 import { useCatalogStore } from '@/stores/catalog'
+import { pageLeft } from '@/router/transition'
+import { morphing } from '@/router/morph'
 
 useCatalogStore().load()
 </script>
@@ -12,7 +15,8 @@ useCatalogStore().load()
 
   <main id="main">
     <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in">
+      <!-- During a photo morph the pages swap at once and the browser animates between them. -->
+      <Transition name="page" :css="!morphing" :mode="morphing ? 'default' : 'out-in'" @after-leave="pageLeft">
         <component :is="Component" :key="route.path" />
       </Transition>
     </RouterView>
@@ -20,4 +24,5 @@ useCatalogStore().load()
 
   <SiteFooter />
   <ToastStack />
+  <CommandSearch />
 </template>

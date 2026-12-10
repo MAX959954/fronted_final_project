@@ -101,6 +101,36 @@ describe('cart store', () => {
     expect(cart.findOrder(order.id)).toEqual(order)
   })
 
+  it('gives two orders placed in the same millisecond different ids', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000)
+    const cart = useCartStore()
+    const input = { customer: { email: 'buyer@example.com' }, delivery: 'pickup', payment: 'cod', comment: '' }
+
+    cart.add(PICKS)
+    const first = cart.placeOrder(input)
+    cart.add(PICKS)
+    const second = cart.placeOrder(input)
+
+    expect(first.id).toMatch(/^BL-[0-9A-Z]+-[0-9A-Z]{4}$/)
+    expect(second.id).not.toBe(first.id)
+    vi.restoreAllMocks()
+  })
+
+  it('mirrors a cart changed in another tab, ignoring other keys and unknown products', () => {
+    const cart = useCartStore()
+    const fromOtherTab = (key, value) =>
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: JSON.stringify(value) }))
+
+    fromOtherTab('backline:cart', [
+      { id: PICKS, qty: 3 },
+      { id: 'discontinued-item', qty: 1 },
+    ])
+    expect(cart.items).toEqual([{ id: PICKS, qty: 3 }])
+
+    fromOtherTab('backline:favs', [])
+    expect(cart.items).toEqual([{ id: PICKS, qty: 3 }])
+  })
+
   it('persists the cart to localStorage', async () => {
     const cart = useCartStore()
     cart.add(PICKS, 4)

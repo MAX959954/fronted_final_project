@@ -9,7 +9,8 @@ const verb = computed(() => t('cta.verb'))
 const verbSize = computed(() => {
   // CJK glyphs are roughly square, so they need almost twice the width of Latin letters.
   const wide = /[\u3000-\u9fff]/.test(verb.value) ? 1.02 : 0.6
-  return `min(30vw, calc((100vw - 2 * var(--gutter)) / ${(verb.value.length * wide).toFixed(2)}))`
+  // The height limit keeps it clear of the sentence above on wide, short screens.
+  return `min(30vw, 38svh, calc((100vw - 2 * var(--gutter)) / ${(verb.value.length * wide).toFixed(2)}))`
 })
 </script>
 

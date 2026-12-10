@@ -6,7 +6,7 @@ import { clamp, useScrollFrame } from '@/composables/useScroll'
 
 const { t, tm } = useI18n()
 
-const galleryImages = [photo('s-stage'), photo('s-studio'), photo('s-drummer')]
+const galleryImages = [photo('s-stage'), photo('s-studio'), photo('s-fretboard')]
 const galleryFocus = ['50% 50%', '50% 8%', '50% 40%']
 const galleryEls = ref([])
 const captions = computed(() => tm('gallery.captions'))

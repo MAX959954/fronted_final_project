@@ -4,10 +4,14 @@ import { reactive, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useCartStore } from '@/stores/cart'
+import { useAppStore } from '@/stores/app'
+import { ApiError } from '@/api/products'
+import { isValidEmail, isValidPhone } from '@/utils/validation'
 
 const { t, price } = useI18n()
 const cart = useCartStore()
 const router = useRouter()
+const app = useAppStore()
 
 const form = reactive({ name: '', email: '', phone: '', country: '', city: '', street: '', zip: '', comment: '' })
 const delivery = ref('courier')
@@ -29,25 +33,36 @@ function validate() {
   for (const key of required.value) {
     if (!form[key].trim()) errors[key] = t('checkout.required')
   }
-  if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = t('checkout.emailBad')
+  if (form.email.trim() && !isValidEmail(form.email)) errors.email = t('checkout.emailBad')
+  if (form.phone.trim() && !isValidPhone(form.phone)) errors.phone = t('checkout.phoneBad')
   return Object.keys(errors).length === 0
 }
 
-function submit() {
+async function submit() {
+  if (sending.value) return
   if (!validate()) {
-    const first = document.getElementById(`f-${Object.keys(errors)[0]}`)
-    first?.focus()
+    // Focus the first broken field in the order the form shows them.
+    const firstKey = [...fields.contact, ...fields.address].map((f) => f.key).find((key) => errors[key])
+    document.getElementById(`f-${firstKey}`)?.focus()
     return
   }
   sending.value = true
-  const customer = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]))
-  const order = cart.placeOrder({
-    customer,
-    delivery: delivery.value,
-    payment: payment.value,
-    comment: customer.comment,
-  })
-  router.push(`/order/${order.id}`)
+  try {
+    const customer = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]))
+    const order = await cart.checkout({
+      customer,
+      delivery: delivery.value,
+      payment: payment.value,
+      comment: customer.comment,
+    })
+    await router.push(`/order/${order.id}`)
+  } catch (error) {
+    // Only a failure unlocks the button. After a successful order the cart is already empty, and
+    // resetting here would flash "your cart is empty" while the page fades out.
+    sending.value = false
+    const soldOut = error instanceof ApiError && error.status === 409
+    app.addNotification({ message: t(soldOut ? 'checkout.soldOut' : 'checkout.failed'), duration: 6000 })
+  }
 }
 
 const fields = {
