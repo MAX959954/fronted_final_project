@@ -1,9 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { CATEGORIES } from '@/data/categories'
 import { useCatalogStore } from '@/stores/catalog'
+import { useDebounced } from '@/composables/useDebounced'
+import { usePageTitle } from '@/router/title'
 import CatalogGate from '@/components/CatalogGate.vue'
 import ProductCardSkeleton from '@/components/ProductCardSkeleton.vue'
 import ProductCard from '@/components/ProductCard.vue'
@@ -20,6 +22,19 @@ const ceiling = computed(() => Math.ceil(catalog.topPrice / STEP) * STEP)
 const cat = computed(() => (CATEGORIES[route.query.cat] ? route.query.cat : ''))
 const sub = computed(() => (cat.value && CATEGORIES[cat.value].includes(route.query.sub) ? route.query.sub : ''))
 const q = computed(() => String(route.query.q || ''))
+
+// The search box answers every keystroke; the URL and the filtering catch up once typing pauses,
+// instead of a router.replace and a full re-filter on every letter.
+const search = ref(q.value)
+const commitSearch = useDebounced((value) => setQuery({ q: value }), 250)
+watch(search, (value) => {
+  if (value !== q.value) commitSearch(value)
+})
+// The query changed from outside (reset button, back/forward): show it in the box,
+// unless the visitor is still typing and their own text is about to be committed.
+watch(q, (value) => {
+  if (value !== search.value && !commitSearch.pending()) search.value = value
+})
 const sort = computed(() => (['pop', 'low', 'high', 'name'].includes(route.query.sort) ? route.query.sort : 'pop'))
 const max = computed(() => {
   const n = Number(route.query.max)
@@ -58,6 +73,7 @@ const results = computed(() => {
 const title = computed(() =>
   sub.value ? t(`cats.${sub.value}`) : cat.value ? t(`cats.${cat.value}`) : t('catalog.title'),
 )
+usePageTitle(() => title.value)
 const filtered = computed(() => cat.value || sub.value || q.value || max.value < ceiling.value)
 </script>
 
@@ -110,14 +126,7 @@ const filtered = computed(() => cat.value || sub.value || q.value || max.value <
         <div class="tools">
           <div class="field search">
             <label for="q" class="visually-hidden">{{ t('catalog.search') }}</label>
-            <input
-              id="q"
-              type="search"
-              :value="q"
-              :placeholder="t('catalog.search')"
-              autocomplete="off"
-              @input="setQuery({ q: $event.target.value })"
-            />
+            <input id="q" v-model="search" type="search" :placeholder="t('catalog.search')" autocomplete="off" />
           </div>
           <div class="field">
             <label for="sort" class="visually-hidden">{{ t('catalog.sort') }}</label>

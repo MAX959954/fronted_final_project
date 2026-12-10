@@ -17,7 +17,7 @@ Dark "stage at night" design, scroll-driven animation, six languages and a worki
 - **Product page** with specifications, quantity, favourites, related items and a **Soundcheck** button that synthesises the instrument in the browser with the Web Audio API (Karplus–Strong strings for guitars, a drum pattern for kits, filtered noise for cymbals). No audio files are downloaded.
 - **Cart and checkout**: quantity controls, free-delivery progress bar (free from €300, otherwise €15), form validation with accessible error messages, and an order confirmation page.
 - **Data over HTTP**: the catalogue and descriptions are fetched from an API layer, with skeletons while loading and an error screen with retry when the request fails.
-- **Persistence**: cart, favourites, past orders and the chosen language survive a reload (localStorage, with a safe fallback when storage is blocked).
+- **Persistence**: cart, favourites, past orders and the chosen language survive a reload (localStorage, with a safe fallback when storage is blocked). Cart and favourites stay in step across open tabs.
 - **Six languages**: Russian, English, German, French, Chinese and Japanese, including product descriptions. Prices and dates are formatted per locale with `Intl`.
 - **Motion**: pinned hero, staggered section reveals, page transitions, animated cart badge and toasts. Everything respects `prefers-reduced-motion`.
 - **Responsive and accessible**: phone layout of its own, keyboard-operable controls, visible focus, `aria-*` on icon buttons, menus and live regions.
@@ -65,6 +65,8 @@ Unit tests live next to the code they cover, in `__tests__/` folders.
 - **Filters in the URL, not in a store.** The route query is the single source of truth for the catalogue, which gives back/forward navigation and shareable links for free.
 - **No payment form.** There is no backend, so checkout offers pay-on-delivery or bank transfer and stores the order locally instead of pretending to take card details.
 - **Photos are resized at build time.** The source JPGs stay in the repo; `src/data/images.ts` asks vite-imagetools for WebP variants and every `<img>` gets a `srcset` plus `sizes` matched to its slot. A catalogue card on a phone downloads about 20 KB instead of a 300 KB original.
+- **No guessed timings.** The router scrolls to an anchor when the leaving page's `<Transition>` reports `after-leave`, not after a hard-coded delay. Search writes the URL after a 250 ms pause in typing, not on every key.
+- **Nothing loaded from third parties.** Inter Tight is self-hosted through `@fontsource`, split by `unicode-range`, so no visitor data goes to Google Fonts.
 - **Deep links on GitHub Pages.** Pages only serves real files, so `/catalog` opened directly would be a 404. A tiny Vite plugin copies `index.html` to `404.html` at build time; Pages serves it for unknown paths and Vue Router renders the right page.
 
 ## Getting started

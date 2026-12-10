@@ -197,6 +197,9 @@ const zh: Messages = {
     place: '提交订单',
     required: '请填写此项',
     emailBad: '请检查邮箱地址',
+    phoneBad: '请输入 7 到 15 位数字的电话号码',
+    failed: '无法提交订单，请重试。',
+    soldOut: '购物车中有商品库存不足，请减少数量后重试。',
     summary: '你的订单',
     empty: '购物车是空的，无需结算。',
   },
@@ -211,6 +214,23 @@ const zh: Messages = {
   },
   fav: { title: '收藏', empty: '你收藏的乐器会出现在这里。' },
   notFound: { title: '走错舞台了', text: '这个页面不存在。', home: '回到首页' },
+  search: {
+    open: '搜索',
+    placeholder: '搜索吉他、鼓、配件…',
+    empty: '没有找到相关商品。',
+    hint: '↑ ↓ 选择 · Enter 打开 · Esc 关闭',
+  },
+  jam: {
+    heading: '来弹一段',
+    hint: '点按打击垫，或划过琴弦。按键 A S D F 打鼓，1–6 拨弦。',
+    drums: '打击垫',
+    strings: '吉他弦',
+    kick: '底鼓',
+    snare: '军鼓',
+    hat: '踩镲',
+    cymbal: '吊镲',
+    string: '第 {n} 弦：{note}',
+  },
   toast: { added: '「{name}」已加入购物车', favAdded: '「{name}」已收藏', favRemoved: '「{name}」已取消收藏' },
 }
 

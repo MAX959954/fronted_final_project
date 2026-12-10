@@ -4,6 +4,14 @@ import { useI18n } from '@/i18n'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useAppStore } from '@/stores/app'
+import SoundcheckButton from '@/components/SoundcheckButton.vue'
+
+// The stage light follows the cursor: only two CSS variables change, so nothing re-renders.
+function moveLight(e) {
+  const box = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`)
+}
 
 const props = defineProps({
   product: { type: Object, required: true },
@@ -31,18 +39,22 @@ function toggleFav() {
 
 <template>
   <article class="card">
-    <RouterLink :to="`/product/${product.id}`" class="frame" :aria-label="product.name">
-      <img
-        :src="product.image.src"
-        :srcset="product.image.srcset"
-        sizes="(max-width: 760px) 50vw, 360px"
-        :alt="product.name"
-        width="800"
-        height="1000"
-        :loading="eager ? 'eager' : 'lazy'"
-        decoding="async"
-      />
-    </RouterLink>
+    <div class="media" @pointermove="moveLight">
+      <RouterLink :to="`/product/${product.id}`" class="frame" :aria-label="product.name">
+        <img
+          :data-morph="product.id"
+          :src="product.image.src"
+          :srcset="product.image.srcset"
+          sizes="(max-width: 760px) 50vw, 360px"
+          :alt="product.name"
+          width="800"
+          height="1000"
+          :loading="eager ? 'eager' : 'lazy'"
+          decoding="async"
+        />
+      </RouterLink>
+      <SoundcheckButton v-if="product.sound" class="listen" compact :sound="product.sound" :label="product.name" />
+    </div>
 
     <button
       type="button"
@@ -110,6 +122,39 @@ function toggleFav() {
   filter: saturate(1.05);
 }
 
+.media {
+  position: relative;
+}
+
+/* stage light: a soft amber spot under the cursor */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(242 162 58 / 0.42),
+    rgb(242 162 58 / 0) 70%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity var(--dur) ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .media:hover::after {
+    opacity: 1;
+  }
+}
+
+.listen {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  bottom: 10px;
+}
+
 .fav {
   position: absolute;
   top: 10px;
@@ -149,6 +194,15 @@ function toggleFav() {
 .add {
   position: relative;
   overflow: hidden;
+}
+
+/* two cards side by side are too narrow for price and button on one line */
+@media (max-width: 760px) {
+  .buy {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
 }
 
 .add-label,

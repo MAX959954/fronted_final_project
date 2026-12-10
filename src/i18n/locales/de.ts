@@ -4,7 +4,7 @@ const de: Messages = {
   meta: { title: 'Backline — Gitarren, Drums und Zubehör' },
   state: {
     loading: 'Wird geladen…',
-    error: 'Der Katalog konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+    error: 'Der Katalog konnte nicht geladen werden. Prüfe deine Verbindung und versuch es noch einmal.',
     retry: 'Erneut versuchen',
   },
   nav: {
@@ -244,6 +244,9 @@ const de: Messages = {
     place: 'Bestellung abschicken',
     required: 'Bitte fülle dieses Feld aus',
     emailBad: 'Bitte prüfe die E-Mail-Adresse',
+    phoneBad: 'Bitte gib eine Telefonnummer mit 7 bis 15 Ziffern ein',
+    failed: 'Die Bestellung konnte nicht aufgegeben werden. Versuch es bitte noch einmal.',
+    soldOut: 'Ein Artikel in deinem Warenkorb ist nicht mehr vorrätig. Verringere die Menge und versuch es erneut.',
     summary: 'Deine Bestellung',
     empty: 'Dein Warenkorb ist leer, es gibt nichts zu bestellen.',
   },
@@ -258,6 +261,23 @@ const de: Messages = {
   },
   fav: { title: 'Merkliste', empty: 'Hier erscheinen die Instrumente, die du dir merkst.' },
   notFound: { title: 'Falsche Bühne', text: 'Diese Seite gibt es nicht.', home: 'Zur Startseite' },
+  search: {
+    open: 'Suche',
+    placeholder: 'Gitarren, Schlagzeug, Zubehör…',
+    empty: 'Nichts gefunden.',
+    hint: '↑ ↓ auswählen · Enter öffnen · Esc schließen',
+  },
+  jam: {
+    heading: 'Spiel etwas',
+    hint: 'Tippe auf die Pads oder streiche über die Saiten. Tasten A S D F: Schlagzeug, 1–6: Saiten.',
+    drums: 'Drum-Pads',
+    strings: 'Gitarrensaiten',
+    kick: 'Bassdrum',
+    snare: 'Snare',
+    hat: 'Hi-Hat',
+    cymbal: 'Becken',
+    string: 'Saite {n}: {note}',
+  },
   toast: {
     added: '„{name}“ liegt im Warenkorb',
     favAdded: '„{name}“ gemerkt',

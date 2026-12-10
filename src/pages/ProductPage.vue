@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useCatalogStore } from '@/stores/catalog'
+import { usePageTitle } from '@/router/title'
 import CatalogGate from '@/components/CatalogGate.vue'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
@@ -19,6 +20,7 @@ const favs = useFavoritesStore()
 const app = useAppStore()
 
 const product = computed(() => catalog.productById(String(route.params.id)))
+usePageTitle(() => product.value?.name)
 const qty = ref(1)
 watch(product, () => (qty.value = 1))
 
@@ -80,6 +82,7 @@ function toggleFav() {
       <div class="split wrap">
         <figure class="stage">
           <img
+            :data-morph-stage="product.id"
             :src="product.image.src"
             :srcset="product.image.srcset"
             sizes="(max-width: 860px) 100vw, 55vw"
@@ -346,7 +349,31 @@ h1 {
     top: 0;
     width: auto;
     margin-inline: calc(-1 * var(--gutter));
-    height: 70svh;
+    height: 46svh;
+  }
+
+  /* flex, not grid: a sticky grid item can't leave its own row */
+  .buy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* the buy bar stays at the bottom of the screen until you scroll to its place */
+  .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+
+  .add {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
   }
 
   .related-grid {

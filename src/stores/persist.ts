@@ -18,3 +18,23 @@ export function save(key: string, value: unknown): void {
     // Nothing to do: the state simply lives for this visit only.
   }
 }
+
+/**
+ * Calls `handler` with the new value whenever another tab of the shop changes `key`.
+ * The browser fires `storage` only in the other tabs, never in the one that wrote, so this cannot loop.
+ */
+export function onExternalChange(key: string, handler: (value: unknown) => void): () => void {
+  const listener = (event: StorageEvent) => {
+    // key === null means another tab cleared all storage.
+    if (event.key !== null && event.key !== PREFIX + key) return
+    let value: unknown
+    try {
+      value = event.newValue == null ? null : JSON.parse(event.newValue)
+    } catch {
+      return
+    }
+    handler(value)
+  }
+  window.addEventListener('storage', listener)
+  return () => window.removeEventListener('storage', listener)
+}

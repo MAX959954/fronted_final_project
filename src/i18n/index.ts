@@ -105,7 +105,6 @@ export function date(iso: string): string {
 watchEffect(() => {
   save('locale', locale.value)
   document.documentElement.lang = locale.value
-  document.title = t('meta.title')
 })
 
 export function useI18n() {

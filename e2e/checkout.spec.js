@@ -38,7 +38,7 @@ test('a visitor finds a guitar, buys it and sees the order confirmation', async 
   await page.getByRole('button', { name: 'Place order' }).click()
 
   // Confirmation.
-  await expect(page).toHaveURL(/\/order\/BL-\d+$/)
+  await expect(page).toHaveURL(/[/]order[/]BL-[0-9A-Z]+-[0-9A-Z]{4}$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Order received' })).toBeVisible()
   await expect(page.getByText(EMAIL)).toBeVisible()
   await expect(page.getByText(PRODUCT)).toBeVisible()

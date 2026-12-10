@@ -184,6 +184,35 @@ function cymbal() {
 
 const voices = { acoustic, electric, kit, snare, cymbal }
 
+// Single hits for the playable pads and strings on the home page.
+const pads = {
+  kick: () => kick(audio().currentTime),
+  snare: () => snareHit(audio().currentTime),
+  hat: () => hat(audio().currentTime),
+  cymbal,
+}
+
+export function playPad(name) {
+  try {
+    audio()
+    pads[name]?.()
+  } catch {
+    // no audio in this browser: the pad still animates
+  }
+}
+
+export function playString(freq) {
+  try {
+    const ac = audio()
+    const g = ac.createGain()
+    g.gain.value = 0.5
+    g.connect(master)
+    play(pluck(freq, 2.2, 0.996), ac.currentTime, g)
+  } catch {
+    // no audio in this browser
+  }
+}
+
 export function useSoundcheck() {
   const playing = ref(false)
   let timer = null

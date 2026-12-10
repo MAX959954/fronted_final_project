@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from '@/i18n'
 import { useCartStore } from '@/stores/cart'
 import { useFavoritesStore } from '@/stores/favorites'
+import { searchOpen } from '@/composables/useSearchPalette'
 
 const { t, locale, setLocale, LOCALES } = useI18n()
 const cart = useCartStore()
@@ -88,6 +89,20 @@ onBeforeUnmount(() => {
     </nav>
 
     <div class="tools">
+      <button
+        type="button"
+        class="icon-btn"
+        :aria-label="t('search.open')"
+        :title="`${t('search.open')} (Ctrl+K)`"
+        aria-keyshortcuts="Control+K Meta+K"
+        @click="searchOpen = true"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+
       <div ref="langRoot" class="lang">
         <button
           class="lang-btn"
@@ -184,6 +199,22 @@ onBeforeUnmount(() => {
   gap: 24px;
   padding-inline: var(--gutter);
   background: var(--bg);
+}
+
+/* frosted glass: the page shows through, blurred, as it scrolls underneath */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bar {
+    background: rgb(13 12 11 / 0.66);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border-bottom: 1px solid rgb(236 235 232 / 0.08);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    background: var(--bg);
+  }
 }
 
 .wordmark {
